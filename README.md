@@ -25,6 +25,12 @@ A practical, open-source starter for a **CISO-friendly security dashboard**, des
 
 ---
 
+## Demo data
+
+The website, its screenshots and the bundled backend (`backend/sample_metrics.py`) show hardcoded sample results that only show how the tool works. Every brand, domain and organisation in them is fictional. Connect your own data sources to see real figures.
+
+---
+
 ## Repo Layout
 
 ```
