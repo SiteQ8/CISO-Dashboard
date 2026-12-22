@@ -69,7 +69,7 @@ Then set `sample` to `false` in what `/kpis` returns, and the note about sample 
 
 ## Limits
 
-- There is no sign in and there are no users. Put your own in front of it before anyone else can reach it with real figures.
+- There is no sign-in and there are no users. Put your own in front of it before anyone else can reach it with real figures.
 - It has no connectors and keeps no history. It shows what your files or functions return.
 
 <!-- about -->
@@ -79,7 +79,7 @@ Then set `sample` to `false` in what `/kpis` returns, and the note about sample 
 
 CISO Dashboard is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
 
-Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). Every figure on the dashboard has a file of its own. When a regulator starts asking for a new one, its file is added here, and then an example of it goes into the chapter that explains it. It adds:
+Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). Every figure on the dashboard has a file of its own, so a new one that a regulator asks for becomes a file here and an example in the chapter that explains it. It adds:
 
 - A risk register sorted by score, where every risk has an owner and a date, and the late ones show (chapter 5, Principles of Security Engineering and Risk)
 - The open vulnerabilities with the age of each, beside the share of devices patched every month (chapter 8, Network and Cloud Security, Residency and Sovereignty)
@@ -93,13 +93,13 @@ Its information is used to update his textbook, [Cybersecurity in the Gulf](http
 
 <a href="https://gulfcyber.3li.info/"><img src="website/about/books-ar.webp" width="360" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
 
-لوحة متابعة أولى لمن يتولى أمن المعلومات في مؤسسته، صفحة واحدة فيها المخاطر والحوادث والثغرات والموردون، ومعها واجهة برمجية تغذيها بأرقام المؤسسة.
+لوحة متابعة أولى لمن يتولى أمن المعلومات في مؤسسته، تجمع المخاطر والحوادث والثغرات والموردين في صفحة واحدة، وتغذيها واجهة برمجة بأرقام المؤسسة.
 
 أعدها [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات يقود هندسة الأمن في إحدى كبرى المؤسسات المالية في الكويت، ويرأس لجانا لمخاطر الأمن السيبراني في القطاع المالي في الكويت والخليج العربي.
 
 تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
 
-لكل رقم في اللوحة ملف مستقل، فإذا طلبت الجهات التنظيمية رقما جديدا أضيف ملفه إلى اللوحة، ثم أضيف مثاله إلى الفصل الذي يشرحه.
+لكل رقم في اللوحة ملف مستقل، فالرقم الجديد الذي تطلبه جهة تنظيمية يصير ملفا هنا ومثالا في الفصل الذي يشرحه.
 
 - سجل مخاطر مرتب بالدرجة، لكل خطر فيه مالك وموعد، ويظهر فيه ما فات موعده (الفصل 3، إدارة المخاطر)
 - الثغرات غير المعالجة ومدة بقاء كل منها، وبجانبها نسبة الأجهزة المحدثة في كل شهر (الفصل 8، أمن الأنظمة ونقاط النهاية)

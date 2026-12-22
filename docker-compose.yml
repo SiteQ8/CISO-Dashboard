@@ -1,4 +1,4 @@
-# Both ports answer on this computer only. The API has no sign in, so put one in front of it before you open it to others.
+# Both ports answer on this computer only. The API has no sign-in, so put one in front of it before you open it to others.
 services:
   api:
     build: ./backend
