@@ -1,8 +1,10 @@
 {
-  "overall_risk": 0.56,
-  "open_findings": 123,
+  "sample": true,
+  "overall_risk": 0.32,
+  "open_findings": 124,
+  "critical_open": 7,
   "patch_sla_compliance": 0.91,
-  "mean_time_to_detect_hours": 3.2,
+  "mean_time_to_detect_hours": 4.8,
   "mean_time_to_respond_hours": 7.4,
-  "last_updated": "2025-10-17T10:00:00Z"
+  "last_updated": "2026-12-20T06:00:00Z"
 }

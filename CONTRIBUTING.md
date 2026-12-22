@@ -1,20 +1,14 @@
 # Contributing
 
-Thanks for considering a contribution!
+Report a mistake or suggest a change in an [issue](https://github.com/SiteQ8/CISO-Dashboard/issues), or send a pull request.
 
-## How to Contribute
-1. Fork the repo and create a feature branch.
-2. Make changes with clear commits.
-3. Run local checks:
-   ```bash
-   python -m pip install -r backend/requirements.txt
-   python -m pip install ruff
-   ruff check backend
-   ```
-4. Open a Pull Request with context and screenshots.
+Before you send a change to the API:
 
-## Commit Messages
-- Use concise, imperative style: `feat: add KPI endpoint`, `docs: update roadmap`
+```bash
+pip install -r backend/requirements.txt ruff
+ruff check backend
+```
 
-## Issues
-- Use labels: `bug`, `enhancement`, `docs`, `security`, `good first issue`
+Before you send a change to the page, open it on a desktop and at the width of a phone, with the API running and without it.
+
+Keep the sample figures fictional: no real organization, person, address or CVE number.

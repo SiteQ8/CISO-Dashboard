@@ -1,16 +1,10 @@
-# Architecture
+# How it is put together
 
-**Goal:** Executive-friendly security insights with simple, modular components.
+- `website/` is the page, in plain HTML, CSS and JavaScript. It has no build step and loads nothing from other sites.
+- `website/data/` holds the sample figures, one JSON file for each part of the page.
+- `backend/app.py` is a FastAPI application with one endpoint for each part of the page.
+- `backend/sample_metrics.py` is where the figures come from. As shipped, it reads the same files in `website/data/`.
 
-- **backend/**: FastAPI providing `/health`, `/metrics`, `/kpis`, `/incidents`, `/controls`
-- **website/**: Static site (HTML/CSS/JS) that can query the API (optional)
-- **data/**: Sample CSVs for incidents and assets
-- **CI**: Smoke import test for API
+When the page is opened on localhost it asks the API first, and reads the files if the API does not answer. On any other address it reads the files only.
 
-### Data Flow (Sample)
-CSV → `backend/sample_metrics.py` → API → Static site (JS fetch) → Charts/Badges
-
-### Security-by-Design
-- Principle of least privilege
-- No secrets in repo
-- Synthetic data samples
+If a function fails, the reason is written to the log of the API and the caller gets a plain error without it.

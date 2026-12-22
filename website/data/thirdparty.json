@@ -1,58 +1,9 @@
 [
-  {
-    "vendor": "CloudCo",
-    "tier": "Tier 3",
-    "risk_score": "0.29",
-    "issues_open": "3",
-    "sla_breaches": "1",
-    "last_assessed": "2025-07-05"
-  },
-  {
-    "vendor": "PaymentsPlus",
-    "tier": "Tier 2",
-    "risk_score": "0.43",
-    "issues_open": "2",
-    "sla_breaches": "1",
-    "last_assessed": "2025-06-19"
-  },
-  {
-    "vendor": "IDP Corp",
-    "tier": "Tier 2",
-    "risk_score": "0.71",
-    "issues_open": "2",
-    "sla_breaches": "4",
-    "last_assessed": "2025-06-20"
-  },
-  {
-    "vendor": "EmailWorks",
-    "tier": "Tier 3",
-    "risk_score": "0.6",
-    "issues_open": "12",
-    "sla_breaches": "0",
-    "last_assessed": "2025-07-19"
-  },
-  {
-    "vendor": "Ticketly",
-    "tier": "Tier 3",
-    "risk_score": "0.71",
-    "issues_open": "13",
-    "sla_breaches": "2",
-    "last_assessed": "2025-09-17"
-  },
-  {
-    "vendor": "DataLakeX",
-    "tier": "Tier 2",
-    "risk_score": "0.65",
-    "issues_open": "8",
-    "sla_breaches": "0",
-    "last_assessed": "2025-07-10"
-  },
-  {
-    "vendor": "NetGuard",
-    "tier": "Tier 2",
-    "risk_score": "0.64",
-    "issues_open": "1",
-    "sla_breaches": "4",
-    "last_assessed": "2025-09-27"
-  }
+  {"vendor": "Cloud hosting", "tier": "Tier 1", "risk_score": 0.64, "issues_open": 4, "sla_breaches": 1, "last_assessed": "2026-07-05"},
+  {"vendor": "Payment processor", "tier": "Tier 1", "risk_score": 0.43, "issues_open": 2, "sla_breaches": 0, "last_assessed": "2026-10-19"},
+  {"vendor": "Identity service", "tier": "Tier 1", "risk_score": 0.71, "issues_open": 6, "sla_breaches": 2, "last_assessed": "2026-01-20"},
+  {"vendor": "Email security", "tier": "Tier 2", "risk_score": 0.38, "issues_open": 1, "sla_breaches": 0, "last_assessed": "2026-09-14"},
+  {"vendor": "Ticketing system", "tier": "Tier 3", "risk_score": 0.29, "issues_open": 3, "sla_breaches": 0, "last_assessed": "2026-06-02"},
+  {"vendor": "Data warehouse", "tier": "Tier 2", "risk_score": 0.57, "issues_open": 8, "sla_breaches": 1, "last_assessed": "2026-05-11"},
+  {"vendor": "Network monitoring", "tier": "Tier 2", "risk_score": 0.48, "issues_open": 1, "sla_breaches": 3, "last_assessed": "2026-08-27"}
 ]

@@ -1,110 +1,12 @@
 [
-  {
-    "asset_id": "A002",
-    "cve": "CVE-2024-0001",
-    "cvss": "5.9",
-    "exploitable": "True",
-    "age_days": "167",
-    "owner": "Team 2",
-    "status": "open"
-  },
-  {
-    "asset_id": "A003",
-    "cve": "CVE-2024-0002",
-    "cvss": "4.4",
-    "exploitable": "False",
-    "age_days": "94",
-    "owner": "Team 3",
-    "status": "open"
-  },
-  {
-    "asset_id": "A004",
-    "cve": "CVE-2024-0003",
-    "cvss": "9.5",
-    "exploitable": "True",
-    "age_days": "23",
-    "owner": "Team 4",
-    "status": "patched"
-  },
-  {
-    "asset_id": "A005",
-    "cve": "CVE-2024-0004",
-    "cvss": "6.5",
-    "exploitable": "True",
-    "age_days": "142",
-    "owner": "Team 5",
-    "status": "patched"
-  },
-  {
-    "asset_id": "A006",
-    "cve": "CVE-2024-0005",
-    "cvss": "4.4",
-    "exploitable": "False",
-    "age_days": "58",
-    "owner": "Team 6",
-    "status": "open"
-  },
-  {
-    "asset_id": "A007",
-    "cve": "CVE-2024-0006",
-    "cvss": "7.5",
-    "exploitable": "False",
-    "age_days": "57",
-    "owner": "Team 1",
-    "status": "open"
-  },
-  {
-    "asset_id": "A008",
-    "cve": "CVE-2024-0007",
-    "cvss": "7.3",
-    "exploitable": "True",
-    "age_days": "108",
-    "owner": "Team 2",
-    "status": "in-progress"
-  },
-  {
-    "asset_id": "A009",
-    "cve": "CVE-2024-0008",
-    "cvss": "7.2",
-    "exploitable": "False",
-    "age_days": "144",
-    "owner": "Team 3",
-    "status": "in-progress"
-  },
-  {
-    "asset_id": "A010",
-    "cve": "CVE-2024-0009",
-    "cvss": "4.6",
-    "exploitable": "False",
-    "age_days": "49",
-    "owner": "Team 4",
-    "status": "accepted"
-  },
-  {
-    "asset_id": "A011",
-    "cve": "CVE-2024-0010",
-    "cvss": "4.6",
-    "exploitable": "False",
-    "age_days": "145",
-    "owner": "Team 5",
-    "status": "open"
-  },
-  {
-    "asset_id": "A012",
-    "cve": "CVE-2024-0011",
-    "cvss": "7.7",
-    "exploitable": "False",
-    "age_days": "137",
-    "owner": "Team 6",
-    "status": "patched"
-  },
-  {
-    "asset_id": "A013",
-    "cve": "CVE-2024-0012",
-    "cvss": "8.7",
-    "exploitable": "False",
-    "age_days": "117",
-    "owner": "Team 1",
-    "status": "accepted"
-  }
+  {"asset": "Remote access gateway", "cve": "CVE-0000-1001", "cvss": 9.8, "exploited": true, "age_days": 9, "owner": "Network", "status": "In progress"},
+  {"asset": "File transfer server", "cve": "CVE-0000-1002", "cvss": 9.8, "exploited": true, "age_days": 4, "owner": "Infrastructure", "status": "In progress"},
+  {"asset": "Customer portal", "cve": "CVE-0000-1003", "cvss": 9.1, "exploited": true, "age_days": 21, "owner": "Web", "status": "Open"},
+  {"asset": "Mail server", "cve": "CVE-0000-1004", "cvss": 9.0, "exploited": false, "age_days": 12, "owner": "Infrastructure", "status": "In progress"},
+  {"asset": "Identity provider", "cve": "CVE-0000-1005", "cvss": 8.8, "exploited": false, "age_days": 33, "owner": "Identity", "status": "Open"},
+  {"asset": "Virtual machine hosts", "cve": "CVE-0000-1006", "cvss": 8.8, "exploited": true, "age_days": 17, "owner": "Infrastructure", "status": "In progress"},
+  {"asset": "Staff laptops", "cve": "CVE-0000-1007", "cvss": 7.8, "exploited": true, "age_days": 26, "owner": "Endpoints", "status": "In progress"},
+  {"asset": "Payroll database", "cve": "CVE-0000-1008", "cvss": 7.5, "exploited": false, "age_days": 48, "owner": "Databases", "status": "Accepted"},
+  {"asset": "Backup server", "cve": "CVE-0000-1009", "cvss": 7.2, "exploited": false, "age_days": 61, "owner": "Infrastructure", "status": "Open"},
+  {"asset": "Branch routers", "cve": "CVE-0000-1010", "cvss": 6.5, "exploited": false, "age_days": 74, "owner": "Network", "status": "Accepted"}
 ]

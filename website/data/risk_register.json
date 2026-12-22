@@ -1,102 +1,12 @@
 [
-  {
-    "risk_id": "R-001",
-    "title": "Risk item 1",
-    "owner": "Owner 2",
-    "likelihood": "4",
-    "impact": "1",
-    "score": "4",
-    "status": "accepted",
-    "target_date": "2026-01-26"
-  },
-  {
-    "risk_id": "R-002",
-    "title": "Risk item 2",
-    "owner": "Owner 3",
-    "likelihood": "4",
-    "impact": "2",
-    "score": "8",
-    "status": "accepted",
-    "target_date": "2026-02-20"
-  },
-  {
-    "risk_id": "R-003",
-    "title": "Risk item 3",
-    "owner": "Owner 4",
-    "likelihood": "5",
-    "impact": "3",
-    "score": "15",
-    "status": "closed",
-    "target_date": "2026-03-24"
-  },
-  {
-    "risk_id": "R-004",
-    "title": "Risk item 4",
-    "owner": "Owner 5",
-    "likelihood": "1",
-    "impact": "3",
-    "score": "3",
-    "status": "mitigating",
-    "target_date": "2026-01-30"
-  },
-  {
-    "risk_id": "R-005",
-    "title": "Risk item 5",
-    "owner": "Owner 6",
-    "likelihood": "2",
-    "impact": "4",
-    "score": "8",
-    "status": "open",
-    "target_date": "2026-02-02"
-  },
-  {
-    "risk_id": "R-006",
-    "title": "Risk item 6",
-    "owner": "Owner 1",
-    "likelihood": "1",
-    "impact": "5",
-    "score": "5",
-    "status": "mitigating",
-    "target_date": "2025-11-18"
-  },
-  {
-    "risk_id": "R-007",
-    "title": "Risk item 7",
-    "owner": "Owner 2",
-    "likelihood": "3",
-    "impact": "4",
-    "score": "12",
-    "status": "mitigating",
-    "target_date": "2026-03-10"
-  },
-  {
-    "risk_id": "R-008",
-    "title": "Risk item 8",
-    "owner": "Owner 3",
-    "likelihood": "1",
-    "impact": "2",
-    "score": "2",
-    "status": "mitigating",
-    "target_date": "2026-02-16"
-  },
-  {
-    "risk_id": "R-009",
-    "title": "Risk item 9",
-    "owner": "Owner 4",
-    "likelihood": "4",
-    "impact": "4",
-    "score": "16",
-    "status": "open",
-    "target_date": "2025-11-11"
-  },
-  {
-    "risk_id": "R-010",
-    "title": "Risk item 10",
-    "owner": "Owner 5",
-    "likelihood": "1",
-    "impact": "5",
-    "score": "5",
-    "status": "accepted",
-    "target_date": "2026-04-09"
-  }
+  {"risk_id": "R-001", "title": "Old systems that no longer get patches", "owner": "IT director", "likelihood": 4, "impact": 4, "score": 16, "status": "Open", "target_date": "2026-12-10"},
+  {"risk_id": "R-002", "title": "Ransomware stops a core service", "owner": "Head of operations", "likelihood": 3, "impact": 5, "score": 15, "status": "In treatment", "target_date": "2027-02-28"},
+  {"risk_id": "R-003", "title": "Accounts stay active after people leave", "owner": "HR director", "likelihood": 4, "impact": 3, "score": 12, "status": "In treatment", "target_date": "2027-01-31"},
+  {"risk_id": "R-004", "title": "One supplier hosts three critical services", "owner": "Head of procurement", "likelihood": 3, "impact": 4, "score": 12, "status": "Open", "target_date": "2027-03-31"},
+  {"risk_id": "R-005", "title": "Payment fraud through a compromised mailbox", "owner": "Finance director", "likelihood": 3, "impact": 4, "score": 12, "status": "In treatment", "target_date": "2027-01-15"},
+  {"risk_id": "R-006", "title": "Customer data sent to the wrong recipient", "owner": "Head of customer service", "likelihood": 3, "impact": 4, "score": 12, "status": "In treatment", "target_date": "2027-02-15"},
+  {"risk_id": "R-007", "title": "Restoring from backup takes longer than the business accepts", "owner": "Head of operations", "likelihood": 2, "impact": 5, "score": 10, "status": "In treatment", "target_date": "2027-03-15"},
+  {"risk_id": "R-008", "title": "Key systems known to one engineer only", "owner": "IT director", "likelihood": 3, "impact": 3, "score": 9, "status": "Open", "target_date": "2027-04-30"},
+  {"risk_id": "R-009", "title": "Too few people on the night shift of the SOC", "owner": "CISO", "likelihood": 3, "impact": 3, "score": 9, "status": "Accepted", "target_date": "2027-06-30"},
+  {"risk_id": "R-010", "title": "Cloud storage left public by mistake", "owner": "Cloud lead", "likelihood": 2, "impact": 4, "score": 8, "status": "In treatment", "target_date": "2027-01-31"}
 ]

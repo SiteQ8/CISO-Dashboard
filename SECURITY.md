@@ -1,13 +1,5 @@
-# Security Policy
+# Security
 
-## Supported Versions
-This is a community project. We aim to keep `main` secure and build-friendly.
+Report a vulnerability by email to site@hotmail.com, or in a private security advisory on GitHub, not in a public issue. You get an answer within 72 hours.
 
-## Reporting a Vulnerability
-Please email **site@hotmail.com** or open a private security advisory on GitHub.
-We will acknowledge within 72 hours and coordinate a fix and disclosure timeline.
-
-## Safe Contributions
-- Do **not** include production credentials or secrets.
-- Sanitize data and redact PII.
-- Use sample or synthetic datasets in `data/`.
+The dashboard has no sign in and is made to run on one computer. Read [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) before you put it on a server with real figures. Do not put real figures, passwords or keys in the repository.

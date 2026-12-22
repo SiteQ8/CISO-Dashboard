@@ -1,202 +1,134 @@
-// Persist data source mode; update labels
-let MODE = localStorage.getItem('mode') || 'live';
-// Force demo on GitHub Pages (no localhost API there)
-if (typeof window !== 'undefined' && /github\.io$/i.test(location.hostname)) {
-  MODE = 'demo';
-  localStorage.setItem('mode', 'demo');
+// Address of the API. While it is localhost, only a page that is opened on localhost asks it. All others read the files in data/.
+const API = 'http://localhost:8000';
+const mine = (host) => ['localhost', '127.0.0.1', '[::1]'].includes(host);
+const asks = mine(location.hostname) || !mine(new URL(API).hostname);
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const pct = (n) => Math.round(n * 100) + '%';
+const day = (d, o = { day: 'numeric', month: 'short', year: 'numeric' }) => new Date(d).toLocaleDateString('en-GB', { timeZone: 'UTC', ...o }).replace(/\bSept\b/, 'Sep');
+const saved = (v) => { try { return v ? localStorage.setItem('source', v) : localStorage.getItem('source'); } catch { return null; } };
+
+let useApi = false;
+async function read(url) {
+  try { const r = await fetch(url, { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch { return null; }
 }
-const API_BASE = 'http://localhost:8000';
-const DEMO_BASE = 'data';
+const get = (path, file) => read(useApi ? API + path : `data/${file}.json`);
 
-const navEl = () => document.getElementById('nav');
-const modeBtn = () => document.getElementById('modeBtn');
-const menuBtn = () => document.getElementById('menuBtn');
-const modeStatus = () => document.getElementById('modeStatus');
-const toastEl = () => document.getElementById('toast');
-
-function setMode(m){
-  MODE = m;
-  localStorage.setItem('mode', MODE);
-  if(modeBtn()) modeBtn().textContent = (MODE === 'live') ? 'Live API' : 'Offline Demo';
-  if(modeStatus()) modeStatus().textContent = (MODE === 'live') ? 'Live' : 'Demo';
+// ---------- tables ----------
+const level = (s) => (s === 'Critical' ? `<span class="late">${s}</span>` : esc(s));
+const due = (r) => (r.status !== 'Accepted' && r.target_date < new Date().toISOString().slice(0, 10) ? `<span class="late">${day(r.target_date)}<small>overdue</small></span>` : day(r.target_date));
+const tables = {
+  't-vulns': { path: '/vulns/top?limit=12', file: 'vulns_top', none: 'No vulnerability is open.', first: (a, b) => b.exploited - a.exploited || b.cvss - a.cvss, cols: [
+    ['Asset', 'asset'], ['Score', 'cvss', (r) => (r.cvss >= 9 ? `<span class="late">${r.cvss.toFixed(1)}</span>` : r.cvss.toFixed(1))],
+    ['Exploit', 'exploited', (r) => (r.exploited ? 'known' : 'none')], ['Open for', 'age_days', (r) => `<span class="nb">${r.age_days} days</span>`], ['CVE', 'cve', (r) => `<span class="nb">${esc(r.cve)}</span>`], ['Team', 'owner'], ['State', 'status', (r) => `<span class="nb">${esc(r.status)}</span>`]] },
+  't-vendors': { path: '/thirdparty', file: 'thirdparty', none: 'No vendor has been assessed.', sort: { col: 1, dir: -1 }, cols: [
+    ['Vendor', 'vendor'], ['Risk', 'risk_score', (r) => Math.round(r.risk_score * 100)], ['Tier', 'tier', (r) => `<span class="nb">${esc(r.tier)}</span>`], ['Open issues', 'issues_open'], ['Late fixes', 'sla_breaches'], ['Last assessed', 'last_assessed', (r) => `<span class="nb">${day(r.last_assessed)}</span>`]] },
+  't-risks': { path: '/risk/register', file: 'risk_register', none: 'The register is empty.', sort: { col: 1, dir: -1 }, cols: [
+    ['Risk', 'title'], ['Score', 'score'], ['Owner', 'owner'], ['Likelihood', 'likelihood'], ['Impact', 'impact'], ['State', 'status', (r) => `<span class="nb">${esc(r.status)}</span>`], ['Due', 'target_date', (r) => `<span class="nb">${due(r)}</span>`]] },
+  't-alerts': { path: '/alerts/top', file: 'alerts_top', none: 'No alert fired.', sort: { col: 2, dir: -1 }, cols: [
+    ['Rule', 'rule'], ['Day', 'last_24h'], ['Week', 'last_7d'], ['Level', 'criticality', (r) => level(r.criticality)]] },
+};
+const LEVELS = ['Low', 'Medium', 'High', 'Critical'];
+function table(id) {
+  const t = tables[id], n = t.sort?.col, dir = t.sort?.dir;
+  const value = (r) => { const v = r[t.cols[n][1]]; return LEVELS.includes(v) ? LEVELS.indexOf(v) : v; };
+  const rows = n === undefined ? [...t.rows].sort(t.first) : [...t.rows].sort((a, b) => dir * (typeof value(a) === 'string' ? value(a).localeCompare(value(b)) : value(a) - value(b)));
+  $(id).innerHTML = `<thead><tr>${t.cols.map(([h], i) => `<th scope="col"${i === n ? ` aria-sort="${dir > 0 ? 'ascending' : 'descending'}"` : ''}><button type="button" data-col="${i}">${h}</button></th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${t.cols.map(([, k, f], i) => { const c = f ? f(r) : esc(r[k]); return i ? `<td>${c}</td>` : `<th scope="row">${c}</th>`; }).join('')}</tr>`).join('') || `<tr><td colspan="${t.cols.length}">${t.none}</td></tr>`}</tbody>`;
 }
+Object.keys(tables).forEach((id) => $(id).addEventListener('click', (e) => {
+  const b = e.target.closest('[data-col]');
+  if (!b) return;
+  const t = tables[id], col = +b.dataset.col;
+  t.sort = { col, dir: t.sort?.col === col ? -t.sort.dir : 1 };
+  table(id);
+  $(id).querySelector(`[data-col="${col}"]`).focus();
+}));
 
-// Toast
-let toastTimer=null;
-function toast(msg){
-  const t = toastEl(); if(!t) return;
-  t.textContent = msg; t.classList.add('show');
-  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'), 2500);
+// ---------- charts ----------
+const label = (x, y, t, W, on) => { const half = t.length * (on ? 5 : 3.6); return `<text${on ? ' class="on"' : ''} x="${Math.min(x, W - half)}" y="${y}" text-anchor="middle">${t}</text>`; };   // the last one stays inside the box
+const room = (box) => Math.max(160, box.clientWidth);   // a box that is still being laid out has no width
+const step = (max) => [1, 2, 5, 10, 20, 50, 100, 200, 500].find((s) => max / s <= 4) || Math.ceil(max / 4);
+const grid = (ticks, y, left, W) => ticks.map((t) => `<line class="grid" x1="${left}" x2="${W}" y1="${y(t.at)}" y2="${y(t.at)}"/><text x="${left - 8}" y="${y(t.at) + 4}" text-anchor="end">${t.text}</text>`).join('');
+const slots = (n, left, w, H, tip) => (i) => `<rect class="hit" x="${left + i * w}" y="0" width="${w}" height="${H}" data-tip="${esc(tip(i))}"/>`;
+
+function columns(box, rows) {
+  const W = room(box), H = 240, left = 32, foot = 28, top = 20, w = (W - left) / rows.length, bar = Math.min(24, w * .6), r = Math.min(4, bar / 2);
+  const s = step(Math.max(...rows.map((x) => x.all))), max = Math.ceil(Math.max(...rows.map((x) => x.all)) / s) * s;
+  const y = (v) => top + (H - top - foot) * (1 - v / max), every = Math.ceil(52 / w), high = rows.reduce((a, b, i) => (b.all > rows[a].all ? i : a), 0);
+  const hit = slots(rows.length, left, w, H, (i) => `Week from ${day(rows[i].from, { day: 'numeric', month: 'long' })}|${rows[i].all} incidents, ${rows[i].critical} critical`);
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Incidents in each of the last ${rows.length} weeks. The most were ${rows[high].all}, the last week had ${rows.at(-1).all}.">${grid(Array.from({ length: max / s + 1 }, (_, i) => ({ at: i * s, text: i * s })), y, left, W)}${rows.map((x, i) => {
+    const a = left + i * w + (w - bar) / 2, mid = y(x.critical), up = y(x.all), base = x.critical ? mid - 2 : y(0);
+    return `<g class="slot">${hit(i)}${x.critical ? `<rect class="crit" x="${a}" y="${mid}" width="${bar}" height="${y(0) - mid}"/>` : ''}<path class="rest" d="M${a} ${base}V${up + r}Q${a} ${up} ${a + r} ${up}H${a + bar - r}Q${a + bar} ${up} ${a + bar} ${up + r}V${base}Z"/>${i === high || i === rows.length - 1 ? label(a + bar / 2, up - 6, String(x.all), W, true) : ''}${(rows.length - 1 - i) % every ? '' : label(a + bar / 2, H - 8, day(x.from, { day: 'numeric', month: 'short' }), W)}</g>`;
+  }).join('')}</svg>`;
 }
-
-// Fetch helpers + fallback
-async function fetchJSONLive(path){
-  try{ const r=await fetch(API_BASE+path,{cache:'no-store'}); if(!r.ok) throw 0; return await r.json(); }catch{ return null; }
+function line(box, rows) {
+  const W = room(box), H = 240, left = 44, foot = 28, top = 20, w = (W - left) / rows.length, x = (i) => left + (i + .5) * w;
+  const lo = Math.floor(Math.min(...rows.map((r) => r.coverage)) * 10) / 10, y = (v) => top + (H - top - foot) * (1 - (v - lo) / (1 - lo)), every = Math.ceil(36 / w);
+  const ticks = Array.from({ length: Math.round((1 - lo) * 10) + 1 }, (_, i) => ({ at: lo + i / 10, text: pct(lo + i / 10) })), month = (m, o) => day(m + '-01', o);
+  const hit = slots(rows.length, left, w, H, (i) => `${month(rows[i].month, { month: 'long', year: 'numeric' })}|${pct(rows[i].coverage)} of devices`), last = rows.length - 1;
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Share of devices patched in time over ${rows.length} months, from ${pct(rows[0].coverage)} to ${pct(rows[last].coverage)}.">${grid(ticks, y, left, W)}<path class="run" d="${rows.map((r, i) => `${i ? 'L' : 'M'}${x(i)} ${y(r.coverage)}`).join('')}"/>${rows.map((r, i) => `<g class="slot">${hit(i)}${i === last ? `<circle class="dot" cx="${x(i)}" cy="${y(r.coverage)}" r="5"/>${label(x(i), y(r.coverage) - 12, pct(r.coverage), W, true)}` : ''}${(last - i) % every ? '' : label(x(i), H - 8, month(r.month, { month: 'short' }), W)}</g>`).join('')}</svg>`;
 }
-async function fetchJSONDemo(name){
-  try{ const r=await fetch(`${DEMO_BASE}/${name}.json`,{cache:'no-store'}); if(!r.ok) throw 0; return await r.json(); }catch{ return null; }
-}
-async function getData(path,demoName){
-  if(MODE==='live'){
-    const live=await fetchJSONLive(path); if(live) return live;
-    toast('Live API unavailable — using demo data.'); if(modeStatus()) modeStatus().textContent='Demo (fallback)';
-    return await fetchJSONDemo(demoName);
-  } else {
-    const demo=await fetchJSONDemo(demoName); if(demo) return demo;
-    toast('Demo data missing — trying Live API.'); if(modeStatus()) modeStatus().textContent='Live (fallback)';
-    return await fetchJSONLive(path);
-  }
-}
-
-// Drawing: incident line is white
-function drawLine(canvas, points){
-  const ctx = canvas.getContext('2d');
-  const w = canvas.width = canvas.clientWidth;
-  const h = canvas.height = canvas.clientHeight;
-  ctx.clearRect(0,0,w,h);
-  ctx.beginPath();
-  const maxY = Math.max(...points.map(p=>p.y), 10);
-  const stepX = w / Math.max(points.length-1, 1);
-  points.forEach((p,i)=>{
-    const x = i*stepX;
-    const y = h - (p.y / maxY) * (h-28) - 10;
-    if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
-  });
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = '#ffffff';
-  ctx.stroke();
-}
-function drawBars(canvas, labels, values){
-  const ctx = canvas.getContext('2d');
-  const w = canvas.width = canvas.clientWidth;
-  const h = canvas.height = canvas.clientHeight;
-  ctx.clearRect(0,0,w,h);
-  const n = values.length;
-  const bw = Math.max(10, (w-20)/Math.max(n,1) - 8);
-  const maxV = Math.max(...values, 1);
-  labels.forEach((_,i)=>{
-    const x = 10 + i*(bw+8);
-    const y = h - (values[i]/maxV)*(h-30) - 10;
-    const barH = h - y - 20;
-    ctx.fillStyle = '#ffffff'; ctx.globalAlpha = .85; ctx.fillRect(x,y,bw,barH); ctx.globalAlpha = 1;
-  });
-}
-
-// Sortable tables
-function makeSortable(sel){
-  const t = document.querySelector(sel); if(!t) return;
-  t.querySelectorAll('thead th').forEach((th,idx)=>{
-    th.style.cursor='pointer'; th.title='Click to sort';
-    th.addEventListener('click', ()=>{
-      const tb=t.querySelector('tbody');
-      const rows=[...tb.querySelectorAll('tr')];
-      const dir=th.dataset.dir = (th.dataset.dir==='asc')?'desc':'asc';
-      rows.sort((a,b)=>{
-        const av=a.children[idx].textContent.trim(), bv=b.children[idx].textContent.trim();
-        const na=parseFloat(av.replace(/[^0-9.\-]/g,'')), nb=parseFloat(bv.replace(/[^0-9.\-]/g,''));
-        const num=(!isNaN(na)&&!isNaN(nb)); const cmp=num?(na-nb):av.localeCompare(bv);
-        return dir==='asc'?cmp:-cmp;
-      });
-      tb.innerHTML=''; rows.forEach(r=>tb.appendChild(r));
-    });
-  });
-}
-
-// Render
-let _incData=null;
-async function render(){
-  const k=await getData('/kpis','kpis');
-  if(k){
-    risk.textContent=(k.overall_risk*100).toFixed(0)+'%';
-    findings.textContent=k.open_findings;
-    sla.textContent=(k.patch_sla_compliance*100).toFixed(0)+'%';
-    mttd.textContent=k.mean_time_to_detect_hours.toFixed(1)+'h';
-    mttr.textContent=k.mean_time_to_respond_hours.toFixed(1)+'h';
-    updated.textContent=new Date(k.last_updated).toLocaleString();
-  }
-  const inc=await getData('/incidents','incidents');
-  if(inc){
-    _incData=inc;
-    drawLine(document.getElementById('incChart'), inc.map(d=>({x:d.date,y:+d.incidents})));
-    incLegend.textContent=`Last 30 days total: ${inc.slice(-30).reduce((a,b)=>a+Number(b.incidents||0),0)} • Critical last 30d: ${inc.slice(-30).reduce((a,b)=>a+Number(b.critical||0),0)}`;
-  }
-  const vulns=await getData('/vulns/top?limit=12','vulns_top');
-  if(vulns){
-    fillTable('#vulnTable', vulns.map(v=>({Asset:v.asset_id||v.Asset,CVE:v.cve||v.CVE,CVSS:v.cvss||v.CVSS,Exploit:String(v.exploitable),Age:v.age_days||v.Age,Owner:v.owner||v.Owner,Status:v.status||v.Status,Risk:v.risk||v.Risk||''})));
-    makeSortable('#vulnTable');
-  }
-  const comp=await getData('/compliance','compliance');
-  if(comp){
-    const by={}; comp.forEach(r=>{(by[r.framework] ||= []).push(+r.score)});
-    const labs=Object.keys(by), vals=labs.map(f=>Math.round((by[f].reduce((a,b)=>a+b,0)/by[f].length)*100));
-    drawBars(document.getElementById('compChart'), labs, vals);
-  }
-  const patch=await getData('/patch/coverage','patch_coverage');
-  if(patch){
-    const labs=patch.map(r=>r.month), vals=patch.map(r=>Math.round(+r.coverage*100));
-    drawBars(document.getElementById('patchChart'), labs.slice(-6), vals.slice(-6));
-  }
-  const tp=await getData('/thirdparty','thirdparty');
-  if(tp){ fillTable('#tpTable', tp.map(r=>({Vendor:r.vendor,Tier:r.tier,Risk:r.risk_score,Open:r.issues_open,SLA:r.sla_breaches,Assessed:r.last_assessed}))); makeSortable('#tpTable'); }
-  const siem=await getData('/alerts/top','alerts_top');
-  if(siem){ fillTable('#siemTable', siem.map(r=>({Rule:r.rule,"24h":r.last_24h,"7d":r.last_7d,Criticality:r.criticality}))); makeSortable('#siemTable'); }
-  const risks=await getData('/risk/register','risk_register');
-  if(risks){ fillTable('#riskTable', risks.slice(0,10).map(r=>({ID:r.risk_id,Title:r.title,Owner:r.owner,Likelihood:r.likelihood,Impact:r.impact,Score:r.score,Status:r.status,"Target":r.target_date}))); makeSortable('#riskTable'); }
-}
-function fillTable(sel, rows){
-  const tb=document.querySelector(sel+' tbody'); tb.innerHTML='';
-  rows.forEach(r=>{
-    const tr=document.createElement('tr');
-    Object.values(r).forEach(v=>{const td=document.createElement('td'); td.textContent=v; tr.appendChild(td)});
-    tb.appendChild(tr);
-  });
-}
-
-// Redraw charts on resize
-function throttle(fn,wait){let last=0; return(...a)=>{const n=Date.now(); if(n-last>wait){last=n; fn(...a)}} }
-function redraw(){ if(!_incData) return; drawLine(document.getElementById('incChart'), _incData.map(d=>({x:d.date,y:+d.incidents}))); }
-
-document.addEventListener('DOMContentLoaded', ()=>{
-  setMode(MODE);
-
-  // Mode toggle
-  modeBtn() && modeBtn().addEventListener('click', ()=>{ setMode(MODE==='live'?'demo':'live'); render(); });
-
-  // Burger toggle: desktop collapse + mobile dropdown (<=900px)
-  if(menuBtn()){
-    menuBtn().addEventListener('click', ()=>{
-      const n=navEl(); const isMobile=window.innerWidth<=900;
-      if(isMobile){
-        const open=n.classList.toggle('open');
-        n.classList.remove('collapsed');
-        document.body.classList.toggle('menu-open', open);
-        menuBtn().setAttribute('aria-expanded', String(open));
-      }else{
-        const collapsed=n.classList.toggle('collapsed');
-        n.classList.remove('open');
-        document.body.classList.remove('menu-open');
-        menuBtn().setAttribute('aria-expanded', String(!collapsed));
-      }
-    });
-  }
-
-  // Close mobile menu after clicking a link
-  document.querySelectorAll('#nav .links a').forEach(a=> a.addEventListener('click', ()=>{
-    const n=navEl();
-    if(n.classList.contains('open')){
-      n.classList.remove('open');
-      document.body.classList.remove('menu-open');
-      menuBtn() && menuBtn().setAttribute('aria-expanded','false');
-    }
-  }));
-
-  // Reset incompatible states on resize
-  window.addEventListener('resize', throttle(()=>{
-    const n=navEl(); const isMobile=window.innerWidth<=900;
-    if(isMobile){ n.classList.remove('collapsed'); }
-    else { n.classList.remove('open'); document.body.classList.remove('menu-open'); }
-    redraw();
-  },200));
-
-  render();
+const tip = $('tip');
+document.addEventListener('pointermove', (e) => {
+  const t = e.target.dataset?.tip;
+  tip.hidden = !t;
+  if (!t) return;
+  const [head, body] = t.split('|'), b = document.createElement('b');
+  b.textContent = head; tip.replaceChildren(b, body);
+  tip.style.left = Math.max(8, Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8)) + 'px';
+  tip.style.top = Math.max(8, e.clientY - tip.offsetHeight - 14) + 'px';
 });
+
+let weeks, months;
+const draw = () => { if (weeks) columns($('i-chart'), weeks); if (months) line($('p-chart'), months); };
+let width = innerWidth;
+addEventListener('resize', () => { if (innerWidth !== width) { width = innerWidth; draw(); } });
+
+// ---------- the page ----------
+async function show() {
+  const want = asks ? saved() || 'api' : 'files';
+  useApi = want === 'api' && (await read(API + '/health')) !== null;
+  $('pick').hidden = !asks;
+  $('source').value = want;
+  $('from').textContent = want === 'api' && !useApi ? `The API at ${new URL(API).host} does not answer, so they are read from the sample files.` : '';
+
+  const [k, inc, comp, patch] = await Promise.all([get('/kpis', 'kpis'), get('/incidents', 'incidents'), get('/compliance', 'compliance'), get('/patch/coverage', 'patch_coverage')]);
+  if (k) {
+    $('sample').hidden = k.sample === false;
+    $('strip').hidden = k.sample === false && !$('from').textContent;
+    $('k-risk').textContent = Math.round(k.overall_risk * 100);
+    $('k-meter').value = k.overall_risk * 100;
+    $('k-open').textContent = `${k.open_findings} findings are open, and ${k.critical_open} of them are critical.`;
+    $('k-sla').textContent = pct(k.patch_sla_compliance);
+    $('k-detect').textContent = k.mean_time_to_detect_hours + ' hours';
+    $('k-respond').textContent = k.mean_time_to_respond_hours + ' hours';
+    $('k-when').textContent = 'Updated ' + new Date(k.last_updated).toLocaleString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  }
+  if (inc?.length) {
+    const sum = (a, f) => a.reduce((n, d) => n + d[f], 0);
+    weeks = [];
+    for (let i = inc.length; i >= 7 && weeks.length < 12; i -= 7) { const w = inc.slice(i - 7, i); weeks.unshift({ from: w[0].date, all: sum(w, 'incidents'), critical: sum(w, 'critical') }); }
+    $('i-say').textContent = `${sum(inc, 'incidents')} in the last ${inc.length} days, ${sum(inc, 'critical')} of them critical.`;
+    $('i-rows').innerHTML = weeks.map((w) => `<tr><th scope="row">${day(w.from)}</th><td>${w.critical}</td><td>${w.all}</td></tr>`).join('');
+  }
+  if (comp) {
+    const by = Object.groupBy ? Object.groupBy(comp, (c) => c.framework) : comp.reduce((o, c) => ((o[c.framework] ||= []).push(c), o), {});
+    $('c-rows').innerHTML = Object.entries(by).map(([f, parts]) => {
+      const mean = parts.reduce((n, c) => n + c.score, 0) / parts.length, low = parts.reduce((a, b) => (b.score < a.score ? b : a));
+      return `<li><div><span>${esc(f)}</span><span>${pct(mean)}</span></div><progress max="100" value="${mean * 100}" aria-label="${esc(f)}"></progress><p>${esc(low.domain)} is lowest, at ${pct(low.score)}.</p></li>`;
+    }).join('');
+  }
+  if (patch?.length) {
+    months = patch.slice(-12);
+    $('p-say').textContent = `${pct(months.at(-1).coverage)} in ${day(months.at(-1).month + '-01', { month: 'long' })}, ${pct(months[0].coverage)} in ${day(months[0].month + '-01', { month: 'long' })}.`;
+    $('p-rows').innerHTML = months.map((m) => `<tr><th scope="row">${day(m.month + '-01', { month: 'long', year: 'numeric' })}</th><td>${pct(m.coverage)}</td></tr>`).join('');
+  }
+  draw();
+  await Promise.all(Object.entries(tables).map(async ([id, t]) => { t.rows = await get(t.path, t.file) || []; table(id); }));
+  const v = tables['t-vendors'].rows, r = tables['t-risks'].rows, now = new Date().toISOString().slice(0, 10);
+  const late = r.filter((x) => x.status !== 'Accepted' && x.target_date < now).length;
+  $('v-say').textContent = `${v.length} vendors, scored from 0 to 100. The higher the score, the higher the risk.`;
+  $('r-say').textContent = `${r.length} risks, scored as likelihood times impact.${late ? ` ${late === 1 ? 'One is' : late + ' are'} past the date set for it.` : ''}`;
+}
+$('source').addEventListener('change', (e) => { saved(e.target.value); show(); });
+show();

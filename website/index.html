@@ -1,122 +1,100 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>CISO Dashboard • SiteQ8</title>
-  <link rel="stylesheet" href="style.css?v=20251018">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CISO Dashboard</title>
+<meta name="description" content="Overall risk, incidents, vulnerabilities, compliance, vendors and the risk register on one page, for whoever leads security. Shown with sample figures.">
+<meta name="author" content="Ali AlEnezi">
+<link rel="icon" type="image/svg+xml" href="about/mark.svg">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <div class="logo">🛡️</div>
-      <div class="titles">
-        <h1>CISO Dashboard</h1>
-        <p class="tag">Executive Security Posture • Demo Mode</p>
-      </div>
-    </div>
+<header class="top wrap">
+  <div class="brand"><img src="about/mark.svg" width="44" height="44" alt=""><h1>CISO Dashboard</h1></div>
+  <div class="links">
+    <span class="pick" id="pick" hidden><label for="source">Figures from</label>
+      <select id="source"><option value="api">the API</option><option value="files">the sample files</option></select></span>
+    <a href="https://github.com/SiteQ8/CISO-Dashboard">GitHub</a>
+  </div>
+  <nav aria-label="Parts of the page">
+    <a href="#incidents">Incidents</a>
+    <a href="#vulnerabilities">Vulnerabilities</a>
+    <a href="#vendors">Vendors</a>
+    <a href="#compliance">Compliance</a>
+    <a href="#risks">Risk register</a>
+  </nav>
+</header>
 
-    <nav id="nav" aria-label="Primary">
-      <button id="menuBtn" class="icon-btn" aria-label="Toggle menu" aria-expanded="false" aria-controls="navLinks">☰</button>
-      <button id="modeBtn" class="mode" title="Toggle data source" type="button">Live API</button>
-      <span id="modeStatus" class="status-pill" aria-live="polite">Live</span>
+<main class="wrap">
+  <p class="sample" id="strip"><span id="sample">Sample figures of a fictional organization. They only show how the dashboard works.</span> <span id="from" role="status"></span></p>
 
-      <!-- Desktop links live inline; on mobile this becomes a fixed sheet below header -->
-      <div id="navLinks" class="links">
-        <a href="#kpis">KPIs</a>
-        <a href="#incidents">Incidents</a>
-        <a href="#vulns">Vulnerabilities</a>
-        <a href="#compliance">Compliance</a>
-        <a href="#thirdparty">Third-Party</a>
-        <a href="#risk">Risk</a>
-      </div>
-    </nav>
-  </header>
-
-  <main>
-    <p class="demo-note" style="margin:0 0 var(--space);padding:10px 14px;border-left:3px solid var(--accent);background:var(--panel);border-radius:10px;font-size:13px;line-height:1.5;color:var(--muted)"><strong>Demo data:</strong> the results shown here are hardcoded samples that only show how the tool works. Every brand, domain and organisation in them is fictional.</p>
-    <section id="kpis" class="cards">
-      <div class="card"><h3>Overall Risk</h3><div id="risk">--</div></div>
-      <div class="card"><h3>Open Findings</h3><div id="findings">--</div></div>
-      <div class="card"><h3>Patch SLA</h3><div id="sla">--</div></div>
-      <div class="card"><h3>MTTD</h3><div id="mttd">--</div></div>
-      <div class="card"><h3>MTTR</h3><div id="mttr">--</div></div>
-      <div class="card"><h3>Last Update</h3><div id="updated">--</div></div>
+  <div class="tiles">
+    <section class="tile risk" id="overall">
+      <h2>Overall risk</h2>
+      <p class="big"><b id="k-risk"></b><span>of 100</span></p>
+      <progress id="k-meter" max="100" value="0" aria-label="Overall risk"></progress>
+      <p id="k-open"></p>
+      <dl>
+        <div><dt>Fixed inside the deadline</dt><dd id="k-sla"></dd></div>
+        <div><dt>Time to detect</dt><dd id="k-detect"></dd></div>
+        <div><dt>Time to respond</dt><dd id="k-respond"></dd></div>
+      </dl>
+      <p class="when" id="k-when"></p>
     </section>
 
-    <section id="incidents">
-      <h2>Incidents (90 Days)</h2>
-      <canvas id="incChart"></canvas>
-      <div id="incLegend" class="legend"></div>
+    <section class="tile wide" id="incidents">
+      <h2>Incidents by week</h2>
+      <p class="say" id="i-say"></p>
+      <p class="key"><span><i class="crit"></i>critical</span><span><i></i>all others</span></p>
+      <div class="chart" id="i-chart"></div>
+      <details><summary>Show as a table</summary><div class="scroll"><table><thead><tr><th scope="col">Week from</th><th scope="col">Critical</th><th scope="col">All</th></tr></thead><tbody id="i-rows"></tbody></table></div></details>
     </section>
 
-    <section id="vulns">
-      <h2>Top Vulnerabilities</h2>
-      <div class="table-wrap">
-        <table id="vulnTable">
-          <thead>
-            <tr>
-              <th>Asset</th><th>CVE</th><th>CVSS</th><th>Exploit</th>
-              <th>Age (days)</th><th>Owner</th><th>Status</th><th>Risk</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
+    <section class="tile wide" id="vulnerabilities">
+      <h2>Vulnerabilities to fix first</h2>
+      <p class="say">Those with a known exploit come first, then the highest score.</p>
+      <div class="scroll"><table id="t-vulns"></table></div>
     </section>
 
-    <section id="compliance" class="two-col">
-      <div>
-        <h2>Compliance Scores</h2>
-        <canvas id="compChart"></canvas>
-      </div>
-      <div>
-        <h2>Patch Coverage</h2>
-        <canvas id="patchChart"></canvas>
-      </div>
+    <section class="tile" id="alerts">
+      <h2>Alerts that fire most</h2>
+      <p class="say">Counted by the SIEM over a day and over a week.</p>
+      <div class="scroll"><table id="t-alerts"></table></div>
     </section>
 
-    <section id="thirdparty" class="two-col">
-      <div>
-        <h2>Third-Party Risk</h2>
-        <div class="table-wrap">
-          <table id="tpTable">
-            <thead>
-              <tr><th>Vendor</th><th>Tier</th><th>Risk</th><th>Open Issues</th><th>SLA Breaches</th><th>Assessed</th></tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
-      </div>
-      <div>
-        <h2>SIEM Top Alerts</h2>
-        <div class="table-wrap">
-          <table id="siemTable">
-            <thead><tr><th>Rule</th><th>24h</th><th>7d</th><th>Criticality</th></tr></thead>
-            <tbody></tbody>
-          </table>
-        </div>
-      </div>
+    <section class="tile" id="patches">
+      <h2>Devices patched in time</h2>
+      <p class="say" id="p-say"></p>
+      <div class="chart" id="p-chart"></div>
+      <details><summary>Show as a table</summary><div class="scroll"><table><thead><tr><th scope="col">Month</th><th scope="col">Patched</th></tr></thead><tbody id="p-rows"></tbody></table></div></details>
     </section>
 
-    <section id="risk">
-      <h2>Risk Register (Top 10)</h2>
-      <div class="table-wrap">
-        <table id="riskTable">
-          <thead>
-            <tr><th>ID</th><th>Title</th><th>Owner</th><th>Likelihood</th><th>Impact</th><th>Score</th><th>Status</th><th>Target Date</th></tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
+    <section class="tile wide" id="vendors">
+      <h2>Vendors by risk</h2>
+      <p class="say" id="v-say"></p>
+      <div class="scroll"><table id="t-vendors"></table></div>
     </section>
-  </main>
 
-  <footer>
-    Built by <a href="https://github.com/SiteQ8" target="_blank">@SiteQ8</a> • MIT • <a href="mailto:site@hotmail.com">site@hotmail.com</a>
-  </footer>
+    <section class="tile full" id="compliance">
+      <h2>Compliance</h2>
+      <p class="say">The average of each framework, and its weakest part.</p>
+      <ul class="frames" id="c-rows"></ul>
+    </section>
 
-  <div id="toast" role="status" aria-live="polite"></div>
-  <script src="app.js?v=20251018" defer></script>
+    <section class="tile full" id="risks">
+      <h2>Risk register</h2>
+      <p class="say" id="r-say"></p>
+      <div class="scroll"><table id="t-risks"></table></div>
+    </section>
+  </div>
+</main>
+
+<footer class="wrap">
+  <p>Written by Ali AlEnezi under the MIT license.</p>
+  <p><a href="https://github.com/SiteQ8/CISO-Dashboard/issues">Report a mistake</a></p>
+</footer>
+<div class="tip" id="tip" hidden></div>
+<script src="app.js"></script>
 </body>
 </html>
