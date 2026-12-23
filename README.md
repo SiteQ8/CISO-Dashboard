@@ -1,19 +1,16 @@
-<!-- logo -->
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="website/about/logo-dark.svg">
-    <img src="website/about/logo.svg" height="84" alt="CISO Dashboard">
-  </picture>
-</p>
-<!-- /logo -->
+# <img src="website/about/mark.svg" width="36" height="36" alt="" align="center"> CISO Dashboard
 
-# CISO Dashboard
+<!-- film -->
+![Ten seconds of the dashboard: the incidents, an old flaw in the identity provider, the vendor with the highest risk, and the risk register sorted by date](about/flow.gif)
 
-A first dashboard for whoever answers for security. Overall risk, incidents, vulnerabilities, alerts, vendors, compliance and the risk register are on one page, and a small API feeds it. It shows sample figures until you connect your own.
+Risks, incidents and vendors on one page, with your own figures.
 
-![The top of the dashboard: overall risk, incidents by week and the vulnerabilities to fix first](assets/screenshots/overview.webp)
+**[How it works](https://github.3li.info/ciso-dashboard/)** | [بالعربية](#بالعربية)
+<!-- /film -->
 
-The figures in the picture, in `website/data` and behind the API are samples of a fictional organization. The CVE numbers in them start with CVE-0000 and do not exist.
+A first dashboard for whoever answers for security, with a small API behind it. It shows sample figures until you put in your own.
+
+The figures in the film, in `website/data` and behind the API are samples of a fictional organization. The CVE numbers in them start with CVE-0000 and do not exist.
 
 ## What is on the page
 
@@ -73,37 +70,31 @@ Then set `sample` to `false` in what `/kpis` returns, and the note about sample 
 - It has no connectors and keeps no history. It shows what your files or functions return.
 
 <!-- about -->
-## The author and the book
+## In my textbook
 
-<a href="https://cyberingulf.3li.info/"><img src="website/about/books-en.webp" width="360" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
+<a href="https://cyberingulf.3li.info/"><img src="website/about/books-en.webp" width="280" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
 
-CISO Dashboard is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
+Chapter 5 of my textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/), prints three entries from a Gulf risk register, and each names the local condition that makes the risk real. They are good first records for the register of the dashboard.
 
-Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). Every figure on the dashboard has a file of its own, so a new one that a regulator asks for becomes a file here and an example in the chapter that explains it. It adds:
-
-- A risk register sorted by score, where every risk has an owner and a date, and the late ones show (chapter 5, Principles of Security Engineering and Risk)
-- The open vulnerabilities with the age of each, beside the share of devices patched every month (chapter 8, Network and Cloud Security, Residency and Sovereignty)
-- Incidents week by week with the critical ones marked, next to the time to detect and to respond (chapter 19, Security Operations, Threat Intelligence and Incident Response)
+CISO Dashboard is the work of [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait. [My other tools](https://github.3li.info/)
 
 <br clear="both">
 
 <div dir="rtl">
 
-## عن الأداة والكتاب
+## بالعربية
 
-<a href="https://gulfcyber.3li.info/"><img src="website/about/books-ar.webp" width="360" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
+<!-- film-ar -->
+المخاطر والحوادث والموردون في صفحة واحدة بأرقام مؤسستك.
 
-لوحة متابعة أولى لمن يتولى أمن المعلومات في مؤسسته، تجمع المخاطر والحوادث والثغرات والموردين في صفحة واحدة، وتغذيها واجهة برمجة بأرقام المؤسسة.
+**[شرحها](https://github.3li.info/ciso-dashboard/ar/)**
+<!-- /film-ar -->
 
-الأداة من إعداد [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات يقود هندسة الأمن في إحدى كبرى المؤسسات المالية في الكويت، ويرأس لجانا لمخاطر الأمن السيبراني في القطاع المالي في الكويت والخليج العربي.
+<a href="https://gulfcyber.3li.info/"><img src="website/about/books-ar.webp" width="280" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
 
-تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
+يقول فصل إدارة المخاطر في كتابي [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/) إن المصفوفة قد تساوي بين خطر يقع كل أسبوع بخسارة صغيرة وخطر يقع مرة في العقد بخسارة مدمرة، وفي سجل اللوحة أربعة مخاطر درجتها كلها 12 وليست سواء.
 
-لكل رقم في اللوحة ملف مستقل، فالرقم الجديد الذي تطلبه جهة تنظيمية يصير ملفا هنا ومثالا في الفصل الذي يشرحه.
-
-- سجل مخاطر مرتب بالدرجة، لكل خطر فيه مالك وموعد، ويظهر فيه ما فات موعده (الفصل 3، إدارة المخاطر)
-- الثغرات غير المعالجة ومدة بقاء كل منها، وبجانبها نسبة الأجهزة المحدثة في كل شهر (الفصل 8، أمن الأنظمة ونقاط النهاية)
-- الحوادث أسبوعا بأسبوع ونصيب الحرجة منها، مع زمن الاكتشاف وزمن الاستجابة (الفصل 14، مراقبة الأمن والعمليات الأمنية)
+&rlm;CISO Dashboard من عمل [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات في الكويت، و[هذه بقية أدواتي](https://github.3li.info/ar/).
 
 <br clear="both">
 
